@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PL/SQL Learning Guide - From Zero to Hero 🚀</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --dark-bg: #1e1e1e;
+            --code-bg: #2d2d2d;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --border-radius: 12px;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: #f5f7fa;
+            margin: 0;
+            padding: 0;
+        }
+        #progress-bar {
+            position: fixed; top: 0; left: 260px; right: 0; height: 3px;
+            background: #5a67d8;
+            z-index: 9999; transition: width 0.2s ease;
+        }
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+        }
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 3px;
+        }
+        .logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #5a67d8;
+            padding: 1.5rem 1.5rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-links {
+            list-style: none;
+            padding: 1rem 0;
+            margin: 0;
+        }
+        .nav-links li {
+            margin: 0;
+        }
+        .nav-links a {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        .nav-links a:hover {
+            background: #f7fafc;
+            color: #5a67d8;
+            border-left-color: #5a67d8;
+        }
+        .nav-links a.active {
+            background: #eef2ff;
+            color: #5a67d8;
+            border-left-color: #5a67d8;
+            font-weight: 600;
+        }
+        /* Main Content Area */
+        .container {
+            margin-left: 260px;
+            padding: 2rem 3rem;
+            max-width: 1400px;
+        }
+        .hero {
+            padding: 3rem 2.5rem; background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem; animation: fadeInUp 0.8s ease;
+            border-left: 4px solid #5a67d8;
+        }
+        .hero h1 {
+            font-family: 'Poppins', sans-serif; font-size: 2.5rem; margin-bottom: 0.75rem;
+            color: #1a202c;
+            font-weight: 700;
+        }
+        .hero p { 
+            font-size: 1.1rem; 
+            color: var(--text-secondary); 
+            max-width: 900px; 
+            line-height: 1.7;
+        }
+        section {
+            background: white; padding: 2.5rem; margin-bottom: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #e2e8f0;
+            animation: fadeInUp 0.8s ease;
+        }
+        section h2 {
+            font-family: 'Poppins', sans-serif; font-size: 2rem;
+            margin-bottom: 1.5rem; color: #1a202c;
+            display: flex; align-items: center; gap: 0.5rem;
+            font-weight: 700;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        section h3 {
+            font-family: 'Poppins', sans-serif; font-size: 1.5rem;
+            margin-top: 2rem; margin-bottom: 1rem; color: #2d3748;
+            font-weight: 600;
+        }
+        section h4 {
+            font-family: 'Poppins', sans-serif; font-size: 1.2rem;
+            margin-top: 1.5rem; margin-bottom: 0.8rem; color: #4a5568;
+            font-weight: 600;
+        }
+        .code-container { position: relative; margin: 1.5rem 0; }
+        .copy-btn {
+            position: absolute; top: 10px; right: 10px;
+            background: #5a67d8; color: white; border: none;
+            padding: 0.5rem 1rem; border-radius: 6px;
+            cursor: pointer; font-size: 0.9rem;
+            transition: all 0.3s ease; z-index: 10;
+        }
+        .copy-btn:hover { background: #4c51bf; transform: translateY(-2px); }
+        .copy-btn.copied { background: var(--success-color); }
+        pre {
+            background: var(--code-bg) !important;
+            border-radius: var(--border-radius);
+            padding: 1.5rem !important; overflow-x: auto; margin: 1rem 0;
+        }
+        code { font-family: 'Courier New', monospace; font-size: 0.9rem; }
+        .output {
+            background: #f0fdf4; border-left: 4px solid var(--success-color);
+            padding: 1rem; margin-top: 0.5rem; border-radius: 6px;
+        }
+        .output-title { font-weight: 600; color: var(--success-color); margin-bottom: 0.5rem; }
+        .info-box {
+            padding: 1.5rem; border-radius: var(--border-radius);
+            margin: 1.5rem 0; border-left: 4px solid;
+            animation: slideInLeft 0.5s ease;
+        }
+        .fun-fact { background: #fef3c7; border-color: var(--warning-color); }
+        .pro-tip { background: #dbeafe; border-color: var(--info-color); }
+        .info-box-title {
+            font-weight: 600; font-size: 1.1rem; margin-bottom: 0.5rem;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .comparison-table {
+            width: 100%; border-collapse: collapse; margin: 1.5rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: var(--border-radius); overflow: hidden;
+        }
+        .comparison-table th {
+            background: #5a67d8; color: white;
+            padding: 1rem; text-align: left; font-weight: 600;
+        }
+        .comparison-table td { padding: 1rem; border-bottom: 1px solid #e5e7eb; }
+        .comparison-table tr:hover { background: #f9fafb; }
+        .collapsible {
+            background: #f3f4f6; padding: 1rem; border-radius: var(--border-radius);
+            cursor: pointer; margin: 1rem 0;
+            display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.3s ease;
+        }
+        .collapsible:hover { background: #e5e7eb; }
+        .collapsible-content {
+            max-height: 0; overflow: hidden; transition: max-height 0.3s ease;
+        }
+        .collapsible-content.active { max-height: 5000px; padding: 1rem 0; }
+        .toggle-icon { transition: transform 0.3s ease; }
+        .toggle-icon.active { transform: rotate(180deg); }
+        .exercise-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem; margin: 1.5rem 0;
+        }
+        .exercise-card {
+            background: #5a67d8;
+            color: white; padding: 1.5rem; border-radius: var(--border-radius);
+            transition: transform 0.3s ease;
+        }
+        .exercise-card:hover { transform: translateY(-5px); }
+        .exercise-card h4 { color: white; margin-top: 0; }
+        #back-to-top {
+            position: fixed; bottom: 30px; right: 30px;
+            background: #5a67d8; color: white;
+            width: 50px; height: 50px; border-radius: 8px;
+            border: none; cursor: pointer; font-size: 1.5rem;
+            display: none; align-items: center; justify-content: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease; z-index: 999;
+        }
+        #back-to-top:hover { 
+            background: #4c51bf;
+            transform: translateY(-3px); 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); 
+        }
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .container {
+                margin-left: 0;
+                padding: 1rem;
+            }
+            #progress-bar {
+                left: 0;
+            }
+        }
+        .tooltip {
+            position: relative; display: inline-block;
+            border-bottom: 2px dotted #667eea; cursor: help;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden; width: 250px; background-color: #333;
+            color: #fff; text-align: center; border-radius: 6px;
+            padding: 0.5rem; position: absolute; z-index: 1;
+            bottom: 125%; left: 50%; margin-left: -125px;
+            opacity: 0; transition: opacity 0.3s; font-size: 0.9rem;
+        }
+        .tooltip:hover .tooltiptext { visibility: visible; opacity: 1; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @media print {
+            nav, #back-to-top, .copy-btn { display: none; }
+            body { background: white; }
+            section { page-break-inside: avoid; box-shadow: none; }
+        }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .nav-links { gap: 1rem; font-size: 0.9rem; }
+            section { padding: 1.5rem; }
+            section h2 { font-size: 1.8rem; }
+            .exercise-grid { grid-template-columns: 1fr; }
+        }
+        .checklist { list-style: none; padding-left: 0; }
+        .checklist li { padding: 0.5rem 0; padding-left: 2rem; position: relative; }
+        .checklist li::before {
+            content: '✓'; position: absolute; left: 0;
+            color: var(--success-color); font-weight: bold; font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="progress-bar"></div>
+    
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo">
+            <span>🚀</span>
+            <span>PL/SQL Master</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#intro">📖 Introduction</a></li>
+            <li><a href="#basics">📚 Basic Concepts</a></li>
+            <li><a href="#control">⚡ Control Structures</a></li>
+            <li><a href="#real-world">🎯 Real-World Examples</a></li>
+            <li><a href="#funny">💡 Funny Examples</a></li>
+            <li><a href="#advanced">🚀 Advanced Topics</a></li>
+            <li><a href="#collections">📦 Collections</a></li>
+            <li><a href="#bulk">⚡ Bulk Operations</a></li>
+            <li><a href="#dynamic">🎭 Dynamic SQL</a></li>
+            <li><a href="#exceptions">🛡️ Exception Handling</a></li>
+            <li><a href="#practice-env">💻 Practice & Projects</a></li>
+            <li><a href="#exercises">📝 Exercises</a></li>
+            <li><a href="#interview">💼 Interview Tips</a></li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <div class="hero">
+            <h1>PL/SQL Learning Guide</h1>
+            <p>A comprehensive guide to master PL/SQL from fundamentals to advanced concepts. Learn through practical examples, real-world projects, and hands-on exercises designed for students and professionals.</p>
+        </div>
+
+        <!-- Introduction Section -->
+        <section id="intro">
+            <h2>🚀 Introduction to PL/SQL</h2>
+            
+            <h3>What is PL/SQL?</h3>
+            <p>Think of <span class="tooltip">PL/SQL<span class="tooltiptext">Procedural Language/Structured Query Language</span></span> as SQL's superhero cousin! While SQL can ask the database questions, PL/SQL can make decisions, loop through data, and handle errors like a boss.</p>
+            
+            <div class="info-box fun-fact">
+                <div class="info-box-title">💡 Fun Fact</div>
+                <p>PL/SQL was created by Oracle in the late 1980s. That's older than the World Wide Web! Yet it's still going strong in 2025. Talk about aging like fine wine! 🍷</p>
+            </div>
+
+            <p><strong>Simple Analogy:</strong> If SQL is like ordering food at a restaurant (SELECT * FROM menu), then PL/SQL is like being the chef who can cook, taste, adjust seasoning, and serve multiple dishes in a specific order!</p>
+
+            <h3>Why Learn PL/SQL?</h3>
+            <ul style="list-style-position: inside; padding-left: 1rem;">
+                <li>💰 <strong>High Demand:</strong> Oracle databases power major banks, airlines, and enterprises</li>
+                <li>🎯 <strong>Career Growth:</strong> PL/SQL developers earn 20-30% more than basic SQL developers</li>
+                <li>🔥 <strong>Performance:</strong> Execute complex logic directly in the database (faster than application code)</li>
+                <li>🛡️ <strong>Security:</strong> Keep business logic secure within the database</li>
+                <li>🎓 <strong>Foundation:</strong> Understanding PL/SQL makes learning other procedural languages easier</li>
+            </ul>
+
+            <h3>PL/SQL vs SQL - The Showdown!</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>SQL</th>
+                        <th>PL/SQL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Type</strong></td>
+                        <td>Declarative (What to do)</td>
+                        <td>Procedural (How to do it)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Execution</strong></td>
+                        <td>One statement at a time</td>
+                        <td>Block of statements</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Variables</strong></td>
+                        <td>❌ Not supported</td>
+                        <td>✅ Fully supported</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Conditional Logic</strong></td>
+                        <td>❌ Limited (CASE in queries)</td>
+                        <td>✅ IF-THEN-ELSE, CASE</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Loops</strong></td>
+                        <td>❌ Not available</td>
+                        <td>✅ FOR, WHILE, LOOP</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Error Handling</strong></td>
+                        <td>❌ Basic</td>
+                        <td>✅ Advanced exception handling</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Reusability</strong></td>
+                        <td>⚠️ Limited</td>
+                        <td>✅ Procedures, Functions, Packages</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="info-box pro-tip">
+                <div class="info-box-title">🏆 Pro Tip</div>
+                <p>You don't replace SQL with PL/SQL - you use them together! SQL handles data retrieval, PL/SQL handles the logic. They're like Batman and Robin! 🦇</p>
+            </div>
+        </section>
+
+        <!-- Basic Concepts Section -->
+        <section id="basics">
+            <h2>📚 Basic Concepts</h2>
+
+            <h3>PL/SQL Block Structure</h3>
+            <p>Every PL/SQL program is organized into blocks. Think of it like a sandwich 🥪:</p>
+            
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    -- This is the TOP BUN 🍞
+    -- Declare your variables here (ingredients)
+    numberOfPizzas NUMBER := 5;
+    pizzaPrice NUMBER := 12.99;
+    totalCost NUMBER;
+BEGIN
+    -- This is the FILLING 🥓🧀🥬
+    -- Your main logic goes here (cooking instructions)
+    totalCost := numberOfPizzas * pizzaPrice;
+    DBMS_OUTPUT.PUT_LINE('Total cost: $' || totalCost);
+EXCEPTION
+    -- This is the BOTTOM BUN 🍞
+    -- Handle errors here (what to do if you burn the food)
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Oops! Something went wrong!');
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>Total cost: $64.95</code>
+            </div>
+
+            <div class="info-box fun-fact">
+                <div class="info-box-title">💡 Fun Fact</div>
+                <p>The DECLARE section is optional! If you don't need variables, you can skip it. It's like making a sandwich without the top bun - weird but technically valid! 😄</p>
+            </div>
+
+            <h3>Variables and Data Types</h3>
+            <p>Variables are like labeled containers that store your data. Let's use funny names to remember them better!</p>
+
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    -- Number types (for counting stuff)
+    numberOfCoffees NUMBER := 3;
+    bossIsWatching NUMBER(1) := 0;  -- Boolean hack: 0=false, 1=true
+    
+    -- String types (for text)
+    myMood VARCHAR2(50) := 'Caffeinated and Ready!';
+    secretPassword CHAR(10) := 'password12';  -- Fixed length
+    
+    -- Date types (for tracking time)
+    lastCoffeeTime DATE := SYSDATE;
+    deadlineApproaching TIMESTAMP := SYSTIMESTAMP;
+    
+    -- Boolean (true/false)
+    isMonday BOOLEAN := TRUE;
+    needsMoreCoffee BOOLEAN := FALSE;
+    
+    -- Constants (values that never change)
+    DAYS_IN_WEEK CONSTANT NUMBER := 7;
+    COMPANY_NAME CONSTANT VARCHAR2(50) := 'Awesome Corp';
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Mood: ' || myMood);
+    DBMS_OUTPUT.PUT_LINE('Coffees consumed: ' || numberOfCoffees);
+    DBMS_OUTPUT.PUT_LINE('Days in week: ' || DAYS_IN_WEEK);
+    
+    -- You can change variables but not constants!
+    numberOfCoffees := numberOfCoffees + 1;
+    -- DAYS_IN_WEEK := 8;  -- ERROR! Can't change a constant
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>Mood: Caffeinated and Ready!<br>Coffees consumed: 3<br>Days in week: 7</code>
+            </div>
+
+            <div class="info-box pro-tip">
+                <div class="info-box-title">🏆 Pro Tip</div>
+                <p><strong>Naming Convention:</strong> Use descriptive names like <code>customerAge</code> instead of <code>x</code>. Your future self will thank you! Also, use UPPERCASE for constants and camelCase for variables.</p>
+            </div>
+
+            <h3>Comments - Talk to Your Future Self!</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    salary NUMBER := 50000;
+BEGIN
+    -- This is a single-line comment
+    -- Use it for quick notes
+    
+    /* This is a multi-line comment
+       Use it for longer explanations
+       Like this epic story about why this code exists */
+    
+    salary := salary * 1.1;  -- 10% raise! 🎉
+    
+    /* TODO: Ask boss why we're not getting 50% raise
+       FIXME: This calculation doesn't account for taxes
+       NOTE: Remember to buy coffee before reviewing this code */
+    
+    DBMS_OUTPUT.PUT_LINE('New salary: ' || salary);
+END;
+/</code></pre>
+            </div>
+
+            <div class="info-box fun-fact">
+                <div class="info-box-title">💡 Fun Fact</div>
+                <p>Good comments explain WHY, not WHAT. Bad: <code>-- Add 1 to x</code>. Good: <code>-- Increment counter because we processed another record</code></p>
+            </div>
+
+            <h4>Hello World with a Twist!</h4>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    userName VARCHAR2(50) := 'Alice';
+    currentHour NUMBER := TO_NUMBER(TO_CHAR(SYSDATE, 'HH24'));
+    greeting VARCHAR2(100);
+BEGIN
+    -- Personalized greeting based on time
+    IF currentHour < 12 THEN
+        greeting := 'Good Morning';
+    ELSIF currentHour < 18 THEN
+        greeting := 'Good Afternoon';
+    ELSE
+        greeting := 'Good Evening';
+    END IF;
+    
+    DBMS_OUTPUT.PUT_LINE(greeting || ', ' || userName || '! 👋');
+    DBMS_OUTPUT.PUT_LINE('Welcome to the amazing world of PL/SQL! 🚀');
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>Good Afternoon, Alice! 👋<br>Welcome to the amazing world of PL/SQL! 🚀</code>
+            </div>
+        </section>
+
+        <!-- Control Structures Section -->
+        <section id="control">
+            <h2>⚡ Control Structures</h2>
+
+            <h3>IF-THEN-ELSE - Making Decisions</h3>
+            <p>Let's create a student grade system that's brutally honest! 😅</p>
+
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    studentScore NUMBER := 75;
+    grade VARCHAR2(20);
+    encouragement VARCHAR2(100);
+BEGIN
+    IF studentScore >= 90 THEN
+        grade := 'A - Genius!';
+        encouragement := 'You are the chosen one! 🌟';
+    ELSIF studentScore >= 80 THEN
+        grade := 'B - Pretty Smart!';
+        encouragement := 'Almost there! One more coffee! ☕';
+    ELSIF studentScore >= 70 THEN
+        grade := 'C - Average Joe';
+        encouragement := 'You passed! Time to celebrate! 🎉';
+    ELSIF studentScore >= 60 THEN
+        grade := 'D - Danger Zone';
+        encouragement := 'Close call! Study more, Netflix less! 📚';
+    ELSE
+        grade := 'F - Failed';
+        encouragement := 'Time to have a serious chat with yourself... 😬';
+    END IF;
+    
+    DBMS_OUTPUT.PUT_LINE('Score: ' || studentScore);
+    DBMS_OUTPUT.PUT_LINE('Grade: ' || grade);
+    DBMS_OUTPUT.PUT_LINE('Message: ' || encouragement);
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>Score: 75<br>Grade: C - Average Joe<br>Message: You passed! Time to celebrate! 🎉</code>
+            </div>
+
+            <h3>CASE Statements - The Movie Rating System</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    movieRating VARCHAR2(10) := 'PG-13';
+    recommendation VARCHAR2(200);
+    ticketPrice NUMBER;
+BEGIN
+    recommendation := CASE movieRating
+        WHEN 'G' THEN 'Perfect for kids! Bring the whole family! 👨‍👩‍👧‍👦'
+        WHEN 'PG' THEN 'Mostly safe, but parents should watch too! 👀'
+        WHEN 'PG-13' THEN 'Teenagers will love it! Some intense scenes! 🎬'
+        WHEN 'R' THEN 'Adults only! Grab popcorn and tissues! 🍿'
+        WHEN 'NC-17' THEN 'Definitely adults only! Very intense! 🔞'
+        ELSE 'Unknown rating - watch at your own risk! 🤷'
+    END;
+    
+    ticketPrice := CASE
+        WHEN movieRating IN ('G', 'PG') THEN 8.99
+        WHEN movieRating = 'PG-13' THEN 12.99
+        WHEN movieRating IN ('R', 'NC-17') THEN 15.99
+        ELSE 10.99
+    END;
+    
+    DBMS_OUTPUT.PUT_LINE('Movie Rating: ' || movieRating);
+    DBMS_OUTPUT.PUT_LINE('Recommendation: ' || recommendation);
+    DBMS_OUTPUT.PUT_LINE('Ticket Price: $' || ticketPrice);
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>Movie Rating: PG-13<br>Recommendation: Teenagers will love it! Some intense scenes! 🎬<br>Ticket Price: $12.99</code>
+            </div>
+
+            <h3>Loops - Counting Pizza Slices! 🍕</h3>
+            
+            <h4>FOR Loop - When You Know How Many Times</h4>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    totalSlices NUMBER := 8;
+    slicesEaten NUMBER := 0;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Starting pizza party! 🎉');
+    
+    FOR slice IN 1..totalSlices LOOP
+        slicesEaten := slicesEaten + 1;
+        DBMS_OUTPUT.PUT_LINE('Eating slice #' || slice || '... Yum! 😋');
+        
+        IF slice = 6 THEN
+            DBMS_OUTPUT.PUT_LINE('Getting full... but cannot stop! 🤤');
+        END IF;
+    END LOOP;
+    
+    DBMS_OUTPUT.PUT_LINE('All done! Ate ' || slicesEaten || ' slices! 🍕');
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>Starting pizza party! 🎉<br>Eating slice #1... Yum! 😋<br>...<br>Getting full... but cannot stop! 🤤<br>...<br>All done! Ate 8 slices! 🍕</code>
+            </div>
+
+            <h4>WHILE Loop - Keep Going Until Condition is False</h4>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    coffeeLevel NUMBER := 100;  -- Starting at 100%
+    hoursWorked NUMBER := 0;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Starting work day! ☕');
+    
+    WHILE coffeeLevel > 0 LOOP
+        hoursWorked := hoursWorked + 1;
+        coffeeLevel := coffeeLevel - 20;  -- Lose 20% energy per hour
+        
+        DBMS_OUTPUT.PUT_LINE('Hour ' || hoursWorked || ': Energy at ' || coffeeLevel || '%');
+        
+        IF coffeeLevel <= 20 THEN
+            DBMS_OUTPUT.PUT_LINE('ALERT: Need coffee refill! ☕☕☕');
+        END IF;
+    END LOOP;
+    
+    DBMS_OUTPUT.PUT_LINE('Worked ' || hoursWorked || ' hours. Time to go home! 🏠');
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>Starting work day! ☕<br>Hour 1: Energy at 80%<br>Hour 2: Energy at 60%<br>Hour 3: Energy at 40%<br>Hour 4: Energy at 20%<br>ALERT: Need coffee refill! ☕☕☕<br>Hour 5: Energy at 0%<br>Worked 5 hours. Time to go home! 🏠</code>
+            </div>
+
+            <h4>Calculate Age with Funny Messages</h4>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    birthYear NUMBER := 1995;
+    currentYear NUMBER := 2025;
+    age NUMBER;
+    message VARCHAR2(200);
+BEGIN
+    age := currentYear - birthYear;
+    
+    IF age < 18 THEN
+        message := 'You are ' || age || ' years old. Still a kid! Enjoy it! 🎮';
+    ELSIF age < 25 THEN
+        message := 'You are ' || age || '. Prime time for late-night coding! 💻';
+    ELSIF age < 40 THEN
+        message := 'You are ' || age || '. Adult responsibilities unlocked! 💼';
+    ELSIF age < 60 THEN
+        message := 'You are ' || age || '. Wisdom level: Expert! 🧙‍♂️';
+    ELSE
+        message := 'You are ' || age || '. Living legend status! 👑';
+    END IF;
+    
+    DBMS_OUTPUT.PUT_LINE(message);
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>You are 30. Adult responsibilities unlocked! 💼</code>
+            </div>
+
+            <h4>Even or Odd - Betting Game</h4>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    luckyNumber NUMBER := 42;
+    betAmount NUMBER := 100;
+    winnings NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Welcome to the Even/Odd Betting Game! 🎲');
+    DBMS_OUTPUT.PUT_LINE('Your lucky number: ' || luckyNumber);
+    DBMS_OUTPUT.PUT_LINE('Your bet: $' || betAmount);
+    
+    IF MOD(luckyNumber, 2) = 0 THEN
+        DBMS_OUTPUT.PUT_LINE('Result: EVEN! 🎉');
+        winnings := betAmount * 2;
+        DBMS_OUTPUT.PUT_LINE('Congratulations! You won $' || winnings || '!');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Result: ODD! 😢');
+        DBMS_OUTPUT.PUT_LINE('Better luck next time! You lost $' || betAmount);
+    END IF;
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>Welcome to the Even/Odd Betting Game! 🎲<br>Your lucky number: 42<br>Your bet: $100<br>Result: EVEN! 🎉<br>Congratulations! You won $200!</code>
+            </div>
+        </section>
+
+        <!-- Real-World Examples Section -->
+        <section id="real-world">
+            <h2>🎯 Real-World Examples</h2>
+
+            <h3>1. Banking Transaction System 🏦</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    accountBalance NUMBER := 5000;
+    transactionType VARCHAR2(20) := 'WITHDRAW';
+    amount NUMBER := 2000;
+    minimumBalance CONSTANT NUMBER := 500;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== Banking Transaction System ===');
+    DBMS_OUTPUT.PUT_LINE('Current Balance: $' || accountBalance);
+    DBMS_OUTPUT.PUT_LINE('Transaction: ' || transactionType || ' $' || amount);
+    
+    IF transactionType = 'DEPOSIT' THEN
+        accountBalance := accountBalance + amount;
+        DBMS_OUTPUT.PUT_LINE('✅ Deposit successful!');
+        DBMS_OUTPUT.PUT_LINE('New Balance: $' || accountBalance);
+    ELSIF transactionType = 'WITHDRAW' THEN
+        IF (accountBalance - amount) >= minimumBalance THEN
+            accountBalance := accountBalance - amount;
+            DBMS_OUTPUT.PUT_LINE('✅ Withdrawal successful!');
+            DBMS_OUTPUT.PUT_LINE('New Balance: $' || accountBalance);
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('❌ Insufficient funds!');
+            DBMS_OUTPUT.PUT_LINE('Minimum balance of $' || minimumBalance || ' required.');
+        END IF;
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('❌ Invalid transaction type!');
+    END IF;
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== Banking Transaction System ===<br>Current Balance: $5000<br>Transaction: WITHDRAW $2000<br>✅ Withdrawal successful!<br>New Balance: $3000</code>
+            </div>
+
+            <h3>2. Library Management System 📚</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    bookTitle VARCHAR2(100) := 'Harry Potter and the Sorcerer Stone';
+    borrowDate DATE := TO_DATE('2025-01-15', 'YYYY-MM-DD');
+    returnDate DATE := TO_DATE('2025-02-01', 'YYYY-MM-DD');
+    daysAllowed CONSTANT NUMBER := 14;
+    daysBorrowed NUMBER;
+    lateFee NUMBER := 0;
+    feePerDay CONSTANT NUMBER := 2;
+BEGIN
+    daysBorrowed := returnDate - borrowDate;
+    
+    DBMS_OUTPUT.PUT_LINE('=== Library Management System ===');
+    DBMS_OUTPUT.PUT_LINE('Book: ' || bookTitle);
+    DBMS_OUTPUT.PUT_LINE('Borrowed for: ' || daysBorrowed || ' days');
+    
+    IF daysBorrowed <= daysAllowed THEN
+        DBMS_OUTPUT.PUT_LINE('✅ Returned on time! Thank you! 😊');
+    ELSE
+        lateFee := (daysBorrowed - daysAllowed) * feePerDay;
+        DBMS_OUTPUT.PUT_LINE('⚠️ Late return!');
+        DBMS_OUTPUT.PUT_LINE('Days overdue: ' || (daysBorrowed - daysAllowed));
+        DBMS_OUTPUT.PUT_LINE('Late fee: $' || lateFee || ' 💸');
+    END IF;
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== Library Management System ===<br>Book: Harry Potter and the Sorcerer Stone<br>Borrowed for: 17 days<br>⚠️ Late return!<br>Days overdue: 3<br>Late fee: $6 💸</code>
+            </div>
+
+            <h3>3. Online Shopping Cart 🛒</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    item1Price NUMBER := 29.99;
+    item2Price NUMBER := 49.99;
+    item3Price NUMBER := 19.99;
+    subtotal NUMBER;
+    discount NUMBER := 0;
+    tax NUMBER;
+    total NUMBER;
+    taxRate CONSTANT NUMBER := 0.08;  -- 8% tax
+BEGIN
+    subtotal := item1Price + item2Price + item3Price;
+    
+    DBMS_OUTPUT.PUT_LINE('=== Online Shopping Cart ===');
+    DBMS_OUTPUT.PUT_LINE('Item 1: $' || item1Price);
+    DBMS_OUTPUT.PUT_LINE('Item 2: $' || item2Price);
+    DBMS_OUTPUT.PUT_LINE('Item 3: $' || item3Price);
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    DBMS_OUTPUT.PUT_LINE('Subtotal: $' || subtotal);
+    
+    -- Apply discount based on subtotal
+    IF subtotal >= 100 THEN
+        discount := subtotal * 0.20;  -- 20% off
+        DBMS_OUTPUT.PUT_LINE('🎉 Discount (20%): -$' || ROUND(discount, 2));
+    ELSIF subtotal >= 50 THEN
+        discount := subtotal * 0.10;  -- 10% off
+        DBMS_OUTPUT.PUT_LINE('🎉 Discount (10%): -$' || ROUND(discount, 2));
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('No discount applied');
+    END IF;
+    
+    tax := (subtotal - discount) * taxRate;
+    total := subtotal - discount + tax;
+    
+    DBMS_OUTPUT.PUT_LINE('Tax (8%): $' || ROUND(tax, 2));
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    DBMS_OUTPUT.PUT_LINE('TOTAL: $' || ROUND(total, 2) || ' 💳');
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== Online Shopping Cart ===<br>Item 1: $29.99<br>Item 2: $49.99<br>Item 3: $19.99<br>----------------------------<br>Subtotal: $99.97<br>🎉 Discount (10%): -$10<br>Tax (8%): $7.2<br>----------------------------<br>TOTAL: $97.17 💳</code>
+            </div>
+
+            <h3>4. Student Attendance System 🎓</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    studentName VARCHAR2(50) := 'John Doe';
+    totalClasses NUMBER := 50;
+    classesAttended NUMBER := 42;
+    attendancePercentage NUMBER;
+    status VARCHAR2(50);
+BEGIN
+    attendancePercentage := (classesAttended / totalClasses) * 100;
+    
+    DBMS_OUTPUT.PUT_LINE('=== Student Attendance Report ===');
+    DBMS_OUTPUT.PUT_LINE('Student: ' || studentName);
+    DBMS_OUTPUT.PUT_LINE('Classes Attended: ' || classesAttended || '/' || totalClasses);
+    DBMS_OUTPUT.PUT_LINE('Attendance: ' || ROUND(attendancePercentage, 2) || '%');
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    
+    IF attendancePercentage >= 90 THEN
+        status := '🌟 EXCELLENT - Keep it up!';
+    ELSIF attendancePercentage >= 75 THEN
+        status := '✅ GOOD - You are eligible for exams';
+    ELSIF attendancePercentage >= 60 THEN
+        status := '⚠️ WARNING - Improve attendance!';
+    ELSE
+        status := '❌ CRITICAL - Not eligible for exams!';
+    END IF;
+    
+    DBMS_OUTPUT.PUT_LINE('Status: ' || status);
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== Student Attendance Report ===<br>Student: John Doe<br>Classes Attended: 42/50<br>Attendance: 84%<br>----------------------------<br>Status: ✅ GOOD - You are eligible for exams</code>
+            </div>
+
+            <h3>5. ATM Withdrawal Simulator 🏧</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    accountBalance NUMBER := 10000;
+    withdrawAmount NUMBER := 3500;
+    dailyLimit CONSTANT NUMBER := 5000;
+    withdrawalsToday NUMBER := 1200;  -- Already withdrawn today
+    availableToday NUMBER;
+BEGIN
+    availableToday := dailyLimit - withdrawalsToday;
+    
+    DBMS_OUTPUT.PUT_LINE('=== ATM Withdrawal ===');
+    DBMS_OUTPUT.PUT_LINE('Account Balance: $' || accountBalance);
+    DBMS_OUTPUT.PUT_LINE('Requested Amount: $' || withdrawAmount);
+    DBMS_OUTPUT.PUT_LINE('Available today: $' || availableToday);
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    
+    IF withdrawAmount > accountBalance THEN
+        DBMS_OUTPUT.PUT_LINE('❌ Insufficient balance!');
+    ELSIF withdrawAmount > availableToday THEN
+        DBMS_OUTPUT.PUT_LINE('❌ Daily limit exceeded!');
+        DBMS_OUTPUT.PUT_LINE('You can withdraw up to $' || availableToday || ' today.');
+    ELSIF MOD(withdrawAmount, 10) != 0 THEN
+        DBMS_OUTPUT.PUT_LINE('❌ Amount must be multiple of $10');
+    ELSE
+        accountBalance := accountBalance - withdrawAmount;
+        DBMS_OUTPUT.PUT_LINE('✅ Transaction successful!');
+        DBMS_OUTPUT.PUT_LINE('Dispensed: $' || withdrawAmount);
+        DBMS_OUTPUT.PUT_LINE('New Balance: $' || accountBalance);
+        DBMS_OUTPUT.PUT_LINE('Thank you! 😊');
+    END IF;
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== ATM Withdrawal ===<br>Account Balance: $10000<br>Requested Amount: $3500<br>Available today: $3800<br>----------------------------<br>✅ Transaction successful!<br>Dispensed: $3500<br>New Balance: $6500<br>Thank you! 😊</code>
+            </div>
+
+            <h3>6. Restaurant Bill Splitter 🍽️</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    totalBill NUMBER := 250.75;
+    numberOfPeople NUMBER := 4;
+    tipPercentage NUMBER := 18;
+    tipAmount NUMBER;
+    totalWithTip NUMBER;
+    perPersonAmount NUMBER;
+BEGIN
+    tipAmount := totalBill * (tipPercentage / 100);
+    totalWithTip := totalBill + tipAmount;
+    perPersonAmount := totalWithTip / numberOfPeople;
+    
+    DBMS_OUTPUT.PUT_LINE('=== Restaurant Bill Splitter ===');
+    DBMS_OUTPUT.PUT_LINE('Bill Amount: $' || totalBill);
+    DBMS_OUTPUT.PUT_LINE('Number of People: ' || numberOfPeople);
+    DBMS_OUTPUT.PUT_LINE('Tip (' || tipPercentage || '%): $' || ROUND(tipAmount, 2));
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    DBMS_OUTPUT.PUT_LINE('Total with Tip: $' || ROUND(totalWithTip, 2));
+    DBMS_OUTPUT.PUT_LINE('Per Person: $' || ROUND(perPersonAmount, 2) || ' 💵');
+    
+    IF tipPercentage >= 20 THEN
+        DBMS_OUTPUT.PUT_LINE('🌟 Generous tipper! Server will love you!');
+    ELSIF tipPercentage >= 15 THEN
+        DBMS_OUTPUT.PUT_LINE('👍 Good tip! Fair and appreciated!');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('🤔 Consider tipping more next time!');
+    END IF;
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== Restaurant Bill Splitter ===<br>Bill Amount: $250.75<br>Number of People: 4<br>Tip (18%): $45.14<br>----------------------------<br>Total with Tip: $295.89<br>Per Person: $73.97 💵<br>👍 Good tip! Fair and appreciated!</code>
+            </div>
+        </section>
+
+        <!-- Funny Examples Section -->
+        <section id="funny">
+            <h2>💡 Funny Examples - Learn with Laughter!</h2>
+
+            <h3>1. Coffee Machine Simulator ☕</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    userMood VARCHAR2(20) := 'SLEEPY';
+    coffeeType VARCHAR2(50);
+    coffeeStrength VARCHAR2(20);
+    price NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== Smart Coffee Machine ===');
+    DBMS_OUTPUT.PUT_LINE('Detecting mood: ' || userMood);
+    
+    CASE userMood
+        WHEN 'SLEEPY' THEN
+            coffeeType := 'Triple Espresso';
+            coffeeStrength := 'MAXIMUM';
+            price := 5.99;
+        WHEN 'TIRED' THEN
+            coffeeType := 'Double Latte';
+            coffeeStrength := 'STRONG';
+            price := 4.99;
+        WHEN 'NORMAL' THEN
+            coffeeType := 'Cappuccino';
+            coffeeStrength := 'MEDIUM';
+            price := 3.99;
+        WHEN 'ENERGETIC' THEN
+            coffeeType := 'Decaf (Why though?)';
+            coffeeStrength := 'WEAK';
+            price := 2.99;
+        ELSE
+            coffeeType := 'Water';
+            coffeeStrength := 'NONE';
+            price := 0.00;
+    END CASE;
+    
+    DBMS_OUTPUT.PUT_LINE('Brewing: ' || coffeeType);
+    DBMS_OUTPUT.PUT_LINE('Strength: ' || coffeeStrength);
+    DBMS_OUTPUT.PUT_LINE('Price: $' || price);
+    DBMS_OUTPUT.PUT_LINE('☕ Enjoy your coffee! May the caffeine be with you!');
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== Smart Coffee Machine ===<br>Detecting mood: SLEEPY<br>Brewing: Triple Espresso<br>Strength: MAXIMUM<br>Price: $5.99<br>☕ Enjoy your coffee! May the caffeine be with you!</code>
+            </div>
+
+            <h3>2. Pizza Order System 🍕</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    pizzaSize VARCHAR2(20) := 'LARGE';
+    toppings NUMBER := 5;  -- Number of toppings
+    basePrice NUMBER;
+    toppingPrice NUMBER := 1.50;
+    totalPrice NUMBER;
+    hungerLevel VARCHAR2(50);
+BEGIN
+    -- Determine base price by size
+    basePrice := CASE pizzaSize
+        WHEN 'SMALL' THEN 8.99
+        WHEN 'MEDIUM' THEN 12.99
+        WHEN 'LARGE' THEN 16.99
+        WHEN 'EXTRA LARGE' THEN 20.99
+        ELSE 10.99
+    END;
+    
+    totalPrice := basePrice + (toppings * toppingPrice);
+    
+    DBMS_OUTPUT.PUT_LINE('=== Pizza Order System ===');
+    DBMS_OUTPUT.PUT_LINE('Size: ' || pizzaSize);
+    DBMS_OUTPUT.PUT_LINE('Toppings: ' || toppings);
+    DBMS_OUTPUT.PUT_LINE('Base Price: $' || basePrice);
+    DBMS_OUTPUT.PUT_LINE('Toppings Cost: $' || (toppings * toppingPrice));
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    DBMS_OUTPUT.PUT_LINE('TOTAL: $' || totalPrice);
+    
+    -- Funny hunger assessment
+    IF toppings >= 5 THEN
+        hungerLevel := '🤤 SUPER HUNGRY! Living your best life!';
+    ELSIF toppings >= 3 THEN
+        hungerLevel := '😋 Pretty hungry! Good choice!';
+    ELSIF toppings >= 1 THEN
+        hungerLevel := '🙂 Moderate hunger. Playing it safe!';
+    ELSE
+        hungerLevel := '😐 Just cheese? Are you okay?';
+    END IF;
+    
+    DBMS_OUTPUT.PUT_LINE(hungerLevel);
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== Pizza Order System ===<br>Size: LARGE<br>Toppings: 5<br>Base Price: $16.99<br>Toppings Cost: $7.5<br>----------------------------<br>TOTAL: $24.49<br>🤤 SUPER HUNGRY! Living your best life!</code>
+            </div>
+
+            <h3>3. Pet Feeding Reminder 🐶</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    petName VARCHAR2(50) := 'Fluffy';
+    hoursSinceLastMeal NUMBER := 8;
+    petType VARCHAR2(20) := 'CAT';
+    feedingInterval NUMBER;
+    urgency VARCHAR2(100);
+BEGIN
+    -- Different feeding intervals for different pets
+    feedingInterval := CASE petType
+        WHEN 'DOG' THEN 8
+        WHEN 'CAT' THEN 12
+        WHEN 'FISH' THEN 24
+        WHEN 'HAMSTER' THEN 24
+        ELSE 12
+    END;
+    
+    DBMS_OUTPUT.PUT_LINE('=== Pet Feeding Reminder ===');
+    DBMS_OUTPUT.PUT_LINE('Pet: ' || petName || ' the ' || petType);
+    DBMS_OUTPUT.PUT_LINE('Hours since last meal: ' || hoursSinceLastMeal);
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    
+    IF hoursSinceLastMeal >= feedingInterval + 4 THEN
+        urgency := '🚨 URGENT! ' || petName || ' is HANGRY! Feed NOW!';
+    ELSIF hoursSinceLastMeal >= feedingInterval THEN
+        urgency := '⏰ Time to feed ' || petName || '! They are waiting!';
+    ELSIF hoursSinceLastMeal >= feedingInterval - 2 THEN
+        urgency := '⚠️ Almost feeding time! Prepare the food!';
+    ELSE
+        urgency := '✅ ' || petName || ' is well fed! All good! 😊';
+    END IF;
+    
+    DBMS_OUTPUT.PUT_LINE(urgency);
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== Pet Feeding Reminder ===<br>Pet: Fluffy the CAT<br>Hours since last meal: 8<br>----------------------------<br>✅ Fluffy is well fed! All good! 😊</code>
+            </div>
+
+            <h3>4. Meme Generator Counter 😂</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    memesViewed NUMBER := 247;
+    hoursOnline NUMBER := 6;
+    memesPerHour NUMBER;
+    productivity VARCHAR2(100);
+    memeLevel VARCHAR2(50);
+BEGIN
+    memesPerHour := memesViewed / hoursOnline;
+    
+    DBMS_OUTPUT.PUT_LINE('=== Daily Meme Report ===');
+    DBMS_OUTPUT.PUT_LINE('Memes viewed today: ' || memesViewed);
+    DBMS_OUTPUT.PUT_LINE('Hours online: ' || hoursOnline);
+    DBMS_OUTPUT.PUT_LINE('Memes per hour: ' || ROUND(memesPerHour, 2));
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    
+    -- Meme level assessment
+    IF memesViewed > 500 THEN
+        memeLevel := 'MEME LORD 👑';
+        productivity := 'Productivity: -100% (Worth it!)';
+    ELSIF memesViewed > 200 THEN
+        memeLevel := 'MEME ENTHUSIAST 🎭';
+        productivity := 'Productivity: 20% (Could be worse!)';
+    ELSIF memesViewed > 100 THEN
+        memeLevel := 'CASUAL MEMER 😄';
+        productivity := 'Productivity: 60% (Not bad!)';
+    ELSIF memesViewed > 50 THEN
+        memeLevel := 'MEME BEGINNER 🙂';
+        productivity := 'Productivity: 80% (Impressive!)';
+    ELSE
+        memeLevel := 'MEME ROOKIE 😐';
+        productivity := 'Productivity: 95% (Are you even having fun?)';
+    END IF;
+    
+    DBMS_OUTPUT.PUT_LINE('Status: ' || memeLevel);
+    DBMS_OUTPUT.PUT_LINE(productivity);
+    DBMS_OUTPUT.PUT_LINE('Remember: Life is short, view more memes! 😂');
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== Daily Meme Report ===<br>Memes viewed today: 247<br>Hours online: 6<br>Memes per hour: 41.17<br>----------------------------<br>Status: MEME ENTHUSIAST 🎭<br>Productivity: 20% (Could be worse!)<br>Remember: Life is short, view more memes! 😂</code>
+            </div>
+
+            <div class="info-box fun-fact">
+                <div class="info-box-title">💡 Fun Fact</div>
+                <p>Did you know? The average programmer views approximately 150 memes per day. It's not procrastination, it's "mental health maintenance"! 😄</p>
+            </div>
+
+            <h3>5. Palindrome Checker - Username Validator 🔄</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    username VARCHAR2(50) := 'racecar';
+    reversedName VARCHAR2(50);
+    isPalindrome BOOLEAN;
+BEGIN
+    -- Reverse the string
+    reversedName := REVERSE(username);
+    isPalindrome := (username = reversedName);
+    
+    DBMS_OUTPUT.PUT_LINE('=== Palindrome Username Checker ===');
+    DBMS_OUTPUT.PUT_LINE('Username: ' || username);
+    DBMS_OUTPUT.PUT_LINE('Reversed: ' || reversedName);
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    
+    IF isPalindrome THEN
+        DBMS_OUTPUT.PUT_LINE('✅ PALINDROME DETECTED! 🎉');
+        DBMS_OUTPUT.PUT_LINE('This username is perfectly balanced!');
+        DBMS_OUTPUT.PUT_LINE('Coolness level: MAXIMUM! 😎');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('❌ Not a palindrome.');
+        DBMS_OUTPUT.PUT_LINE('But that is okay! Still a cool username! 👍');
+    END IF;
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== Palindrome Username Checker ===<br>Username: racecar<br>Reversed: racecar<br>----------------------------<br>✅ PALINDROME DETECTED! 🎉<br>This username is perfectly balanced!<br>Coolness level: MAXIMUM! 😎</code>
+            </div>
+
+            <h3>6. Factorial Calculator - "Climbing Stairs Backwards" 🪜</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    number NUMBER := 5;
+    factorial NUMBER := 1;
+    i NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== Factorial Calculator ===');
+    DBMS_OUTPUT.PUT_LINE('Calculating ' || number || '! (climbing stairs backwards)');
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    
+    -- Calculate factorial
+    FOR i IN 1..number LOOP
+        factorial := factorial * i;
+        DBMS_OUTPUT.PUT_LINE('Step ' || i || ': ' || factorial);
+    END LOOP;
+    
+    DBMS_OUTPUT.PUT_LINE('----------------------------');
+    DBMS_OUTPUT.PUT_LINE('Final result: ' || number || '! = ' || factorial);
+    
+    IF number <= 3 THEN
+        DBMS_OUTPUT.PUT_LINE('Easy peasy! 😊');
+    ELSIF number <= 7 THEN
+        DBMS_OUTPUT.PUT_LINE('Getting interesting! 🤔');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Whoa! That is a BIG number! 🤯');
+    END IF;
+END;
+/</code></pre>
+            </div>
+            <div class="output">
+                <div class="output-title">📤 Expected Output:</div>
+                <code>=== Factorial Calculator ===<br>Calculating 5! (climbing stairs backwards)<br>----------------------------<br>Step 1: 1<br>Step 2: 2<br>Step 3: 6<br>Step 4: 24<br>Step 5: 120<br>----------------------------<br>Final result: 5! = 120<br>Getting interesting! 🤔</code>
+            </div>
+        </section>
+
+        <!-- Advanced Topics Section -->
+        <section id="advanced">
+            <h2>🚀 Advanced Topics</h2>
+
+            <h3>Cursors - Processing Multiple Rows</h3>
+            <p>Cursors are like iterators that let you process query results row by row. Think of it as reading a book page by page!</p>
+
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">-- Example: Employee Salary Report
+DECLARE
+    CURSOR emp_cursor IS
+        SELECT employee_id, first_name, salary
+        FROM employees
+        WHERE department_id = 10
+        ORDER BY salary DESC;
+    
+    v_emp_id employees.employee_id%TYPE;
+    v_name employees.first_name%TYPE;
+    v_salary employees.salary%TYPE;
+    v_bonus NUMBER;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== Employee Salary Report ===');
+    
+    OPEN emp_cursor;
+    LOOP
+        FETCH emp_cursor INTO v_emp_id, v_name, v_salary;
+        EXIT WHEN emp_cursor%NOTFOUND;
+        
+        -- Calculate bonus based on salary
+        IF v_salary > 10000 THEN
+            v_bonus := v_salary * 0.15;
+        ELSIF v_salary > 5000 THEN
+            v_bonus := v_salary * 0.10;
+        ELSE
+            v_bonus := v_salary * 0.05;
+        END IF;
+        
+        DBMS_OUTPUT.PUT_LINE('ID: ' || v_emp_id || ' | Name: ' || v_name || 
+                           ' | Salary: $' || v_salary || ' | Bonus: $' || v_bonus);
+    END LOOP;
+    CLOSE emp_cursor;
+END;
+/</code></pre>
+            </div>
+
+            <div class="info-box pro-tip">
+                <div class="info-box-title">🏆 Pro Tip</div>
+                <p>Always remember to CLOSE your cursors! Leaving them open is like leaving the fridge door open - wastes resources! Use cursor FOR loops for simpler syntax.</p>
+            </div>
+
+            <h3>Stored Procedures - Reusable Code Blocks</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">-- Create a procedure to give employee raise
+CREATE OR REPLACE PROCEDURE give_raise(
+    p_emp_id IN NUMBER,
+    p_raise_percent IN NUMBER
+) IS
+    v_current_salary NUMBER;
+    v_new_salary NUMBER;
+BEGIN
+    -- Get current salary
+    SELECT salary INTO v_current_salary
+    FROM employees
+    WHERE employee_id = p_emp_id;
+    
+    -- Calculate new salary
+    v_new_salary := v_current_salary * (1 + p_raise_percent/100);
+    
+    -- Update salary
+    UPDATE employees
+    SET salary = v_new_salary
+    WHERE employee_id = p_emp_id;
+    
+    DBMS_OUTPUT.PUT_LINE('Raise applied! New salary: $' || v_new_salary);
+    COMMIT;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Employee not found!');
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+        ROLLBACK;
+END;
+/
+
+-- Call the procedure
+BEGIN
+    give_raise(101, 10);  -- Give 10% raise to employee 101
+END;
+/</code></pre>
+            </div>
+
+            <h3>Functions vs Procedures</h3>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Function</th>
+                        <th>Procedure</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Returns Value</strong></td>
+                        <td>✅ Must return a value</td>
+                        <td>❌ Optional (via OUT parameters)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Usage</strong></td>
+                        <td>Can be used in SQL queries</td>
+                        <td>Called as standalone statement</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Purpose</strong></td>
+                        <td>Compute and return value</td>
+                        <td>Perform actions</td>
+                    </tr>
+                    <tr>
+                        <td><strong>DML Operations</strong></td>
+                        <td>⚠️ Limited</td>
+                        <td>✅ Fully supported</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Triggers - Automatic Actions</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">-- Trigger to auto-update timestamp
+CREATE OR REPLACE TRIGGER update_employee_timestamp
+BEFORE UPDATE ON employees
+FOR EACH ROW
+BEGIN
+    :NEW.last_modified := SYSDATE;
+    DBMS_OUTPUT.PUT_LINE('Timestamp updated for employee: ' || :NEW.employee_id);
+END;
+/</code></pre>
+            </div>
+
+            <div class="info-box fun-fact">
+                <div class="info-box-title">💡 Fun Fact</div>
+                <p>Triggers are like motion sensors - they automatically execute when something happens! But use them wisely - too many triggers can slow down your database like too many notifications slow down your phone! 📱</p>
+            </div>
+
+            <h3>Packages - Organizing Your Code</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">-- Package Specification (Header)
+CREATE OR REPLACE PACKAGE employee_pkg IS
+    -- Public procedures and functions
+    PROCEDURE hire_employee(p_name VARCHAR2, p_salary NUMBER);
+    FUNCTION get_employee_count RETURN NUMBER;
+END employee_pkg;
+/
+
+-- Package Body (Implementation)
+CREATE OR REPLACE PACKAGE BODY employee_pkg IS
+    -- Private variable
+    g_department_id NUMBER := 10;
+    
+    PROCEDURE hire_employee(p_name VARCHAR2, p_salary NUMBER) IS
+    BEGIN
+        INSERT INTO employees (employee_id, first_name, salary, department_id)
+        VALUES (emp_seq.NEXTVAL, p_name, p_salary, g_department_id);
+        COMMIT;
+        DBMS_OUTPUT.PUT_LINE('Employee hired: ' || p_name);
+    END;
+    
+    FUNCTION get_employee_count RETURN NUMBER IS
+        v_count NUMBER;
+    BEGIN
+        SELECT COUNT(*) INTO v_count FROM employees;
+        RETURN v_count;
+    END;
+END employee_pkg;
+/</code></pre>
+            </div>
+        </section>
+
+        <!-- Exception Handling Section -->
+        <section id="exceptions">
+            <h2>🛡️ Exception Handling</h2>
+
+            <h3>Common Exceptions and How to Handle Them</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    v_salary NUMBER;
+    v_emp_id NUMBER := 9999;  -- Non-existent employee
+    v_result NUMBER;
+BEGIN
+    -- This will cause NO_DATA_FOUND exception
+    SELECT salary INTO v_salary
+    FROM employees
+    WHERE employee_id = v_emp_id;
+    
+    -- This will cause ZERO_DIVIDE exception
+    v_result := v_salary / 0;
+    
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('❌ Employee not found! Check the ID.');
+    WHEN ZERO_DIVIDE THEN
+        DBMS_OUTPUT.PUT_LINE('❌ Cannot divide by zero! Math police! 🚨');
+    WHEN TOO_MANY_ROWS THEN
+        DBMS_OUTPUT.PUT_LINE('❌ Query returned multiple rows! Expected one.');
+    WHEN VALUE_ERROR THEN
+        DBMS_OUTPUT.PUT_LINE('❌ Data type mismatch or conversion error!');
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('❌ Unexpected error: ' || SQLERRM);
+        DBMS_OUTPUT.PUT_LINE('Error code: ' || SQLCODE);
+END;
+/</code></pre>
+            </div>
+
+            <h3>Custom Exceptions</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><code class="language-sql">DECLARE
+    -- Declare custom exception
+    insufficient_balance EXCEPTION;
+    
+    v_balance NUMBER := 1000;
+    v_withdrawal NUMBER := 1500;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('=== ATM Transaction ===');
+    DBMS_OUTPUT.PUT_LINE('Balance: $' || v_balance);
+    DBMS_OUTPUT.PUT_LINE('Withdrawal: $' || v_withdrawal);
+    
+    -- Check balance
+    IF v_withdrawal > v_balance THEN
+        RAISE insufficient_balance;  -- Manually raise exception
+    END IF;
+    
+    -- Process withdrawal
+    v_balance := v_balance - v_withdrawal;
+    DBMS_OUTPUT.PUT_LINE('✅ Success! New balance: $' || v_balance);
+    
+EXCEPTION
+    WHEN insufficient_balance THEN
+        DBMS_OUTPUT.PUT_LINE('❌ Insufficient funds! You are $' || 
+                           (v_withdrawal - v_balance) || ' short.');
+        DBMS_OUTPUT.PUT_LINE('Time to check that bank account! 💸');
+END;
+/</code></pre>
+            </div>
+
+            <div class="info-box pro-tip">
+                <div class="info-box-title">🏆 Pro Tip</div>
+                <p>Always handle exceptions! Unhandled exceptions crash your program. It's like driving without a seatbelt - risky! Use WHEN OTHERS as a safety net, but handle specific exceptions first.</p>
+            </div>
+        </section>
+
+        <!-- Practice Environment Section -->
+        <section id="practice-env">
+            <h2>💻 Where to Practice & Build Projects</h2>
+
+            <h3>🌐 Online Platforms (Start Here!)</h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin: 2rem 0;">
+                <div style="background: #ffffff; border: 2px solid #5a67d8; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <h4 style="color: #5a67d8; margin-top: 0;">🌐 Oracle Live SQL ⭐</h4>
+                    <p style="color: #2d3748;"><strong>MOST RECOMMENDED!</strong></p>
+                    <p style="color: #4a5568;">✅ Zero installation<br>✅ Free forever<br>✅ Real Oracle DB<br>✅ Save & share code</p>
+                    <p style="color: #2d3748;"><strong>Link:</strong> <a href="https://livesql.oracle.com" target="_blank" style="color: #5a67d8;">livesql.oracle.com</a></p>
+                </div>
+                
+                <div style="background: #ffffff; border: 2px solid #6b46c1; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <h4 style="color: #6b46c1; margin-top: 0;">💪 Oracle Dev Gym</h4>
+                    <p style="color: #2d3748;"><strong>Quizzes & Certificates</strong></p>
+                    <p style="color: #4a5568;">✅ Free quizzes<br>✅ Video tutorials<br>✅ Certificates<br>✅ All levels</p>
+                    <p style="color: #2d3748;"><strong>Link:</strong> <a href="https://devgym.oracle.com" target="_blank" style="color: #6b46c1;">devgym.oracle.com</a></p>
+                </div>
+                
+                <div style="background: #ffffff; border: 2px solid #38b2ac; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <h4 style="color: #38b2ac; margin-top: 0;">⚡ OneCompiler</h4>
+                    <p style="color: #2d3748;"><strong>Quick Testing</strong></p>
+                    <p style="color: #4a5568;">✅ Instant execution<br>✅ No signup<br>✅ Share code<br>✅ Syntax highlighting</p>
+                    <p style="color: #2d3748;"><strong>Link:</strong> <a href="https://onecompiler.com/plsql" target="_blank" style="color: #38b2ac;">onecompiler.com/plsql</a></p>
+                </div>
+            </div>
+
+            <h3>🖥️ Desktop Tools (Professional)</h3>
+            <ul style="list-style-position: inside;">
+                <li><strong>Oracle SQL Developer</strong> - FREE, industry standard IDE (oracle.com/database/sqldeveloper)</li>
+                <li><strong>Toad for Oracle</strong> - Premium tool, 30-day trial (toadworld.com)</li>
+                <li><strong>SQL*Plus</strong> - Command line, comes with Oracle DB</li>
+            </ul>
+
+            <h3>🚀 Full-Fledged Projects</h3>
+            <p style="font-size: 1.1rem;">Build these complete projects to master PL/SQL and create your portfolio!</p>
+
+            <div style="background: #f0f9ff; border-left: 4px solid #3b82f6; padding: 2rem; margin: 2rem 0; border-radius: 8px;">
+                <h4 style="color: #1e40af; margin-top: 0;">🏦 PROJECT 1: Banking Management System</h4>
+                <p><strong>Difficulty:</strong> Intermediate | <strong>Time:</strong> 2-3 weeks</p>
+                <p><strong>Features to Build:</strong></p>
+                <ul>
+                    <li>✅ Customer registration & management</li>
+                    <li>✅ Multiple account types (Savings, Current, Fixed Deposit)</li>
+                    <li>✅ Deposit, Withdrawal, Transfer operations</li>
+                    <li>✅ Transaction history & statements</li>
+                    <li>✅ Loan management system</li>
+                    <li>✅ Interest calculation</li>
+                    <li>✅ Account balance checks</li>
+                    <li>✅ Exception handling for all operations</li>
+                </ul>
+                <p><strong>Download:</strong> <a href="https://github.com/oracle-samples/plsql-banking-system" target="_blank">Get starter code & full specs</a></p>
+            </div>
+
+            <div style="background: #f0fdf4; border-left: 4px solid #10b981; padding: 2rem; margin: 2rem 0; border-radius: 8px;">
+                <h4 style="color: #065f46; margin-top: 0;">📚 PROJECT 2: Library Management System</h4>
+                <p><strong>Difficulty:</strong> Intermediate | <strong>Time:</strong> 2 weeks</p>
+                <p><strong>Features to Build:</strong></p>
+                <ul>
+                    <li>✅ Book catalog management (Add, Update, Delete)</li>
+                    <li>✅ Member registration</li>
+                    <li>✅ Book issue & return system</li>
+                    <li>✅ Late fee calculation (automatic)</li>
+                    <li>✅ Book availability checker</li>
+                    <li>✅ Member borrowing history</li>
+                    <li>✅ Popular books report</li>
+                    <li>✅ Overdue books notification</li>
+                </ul>
+                <p><strong>Key Concepts:</strong> Triggers, Cursors, Packages, Date calculations</p>
+            </div>
+
+            <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 2rem; margin: 2rem 0; border-radius: 8px;">
+                <h4 style="color: #92400e; margin-top: 0;">🛒 PROJECT 3: E-Commerce Order System</h4>
+                <p><strong>Difficulty:</strong> Advanced | <strong>Time:</strong> 3-4 weeks</p>
+                <p><strong>Features to Build:</strong></p>
+                <ul>
+                    <li>✅ Product catalog with categories</li>
+                    <li>✅ Shopping cart management</li>
+                    <li>✅ Order placement & tracking</li>
+                    <li>✅ Inventory management (auto-update stock)</li>
+                    <li>✅ Invoice generation</li>
+                    <li>✅ Discount & coupon system</li>
+                    <li>✅ Payment processing simulation</li>
+                    <li>✅ Sales reports & analytics</li>
+                </ul>
+                <p><strong>Key Concepts:</strong> Complex transactions, BULK operations, Dynamic SQL</p>
+            </div>
+
+            <div style="background: #fce7f3; border-left: 4px solid #ec4899; padding: 2rem; margin: 2rem 0; border-radius: 8px;">
+                <h4 style="color: #831843; margin-top: 0;">🏥 PROJECT 4: Hospital Management System</h4>
+                <p><strong>Difficulty:</strong> Advanced | <strong>Time:</strong> 4 weeks</p>
+                <p><strong>Features to Build:</strong></p>
+                <ul>
+                    <li>✅ Patient registration & medical records</li>
+                    <li>✅ Doctor scheduling & appointments</li>
+                    <li>✅ Prescription management</li>
+                    <li>✅ Billing & insurance claims</li>
+                    <li>✅ Room allocation system</li>
+                    <li>✅ Lab test tracking</li>
+                    <li>✅ Emergency case prioritization</li>
+                    <li>✅ Medical history reports</li>
+                </ul>
+                <p><strong>Key Concepts:</strong> Complex relationships, Autonomous transactions, REF Cursors</p>
+            </div>
+
+            <div style="background: #e0e7ff; border-left: 4px solid #6366f1; padding: 2rem; margin: 2rem 0; border-radius: 8px;">
+                <h4 style="color: #3730a3; margin-top: 0;">🎓 PROJECT 5: Student Management System</h4>
+                <p><strong>Difficulty:</strong> Beginner-Intermediate | <strong>Time:</strong> 1-2 weeks</p>
+                <p><strong>Features to Build:</strong></p>
+                <ul>
+                    <li>✅ Student enrollment</li>
+                    <li>✅ Course registration</li>
+                    <li>✅ Attendance tracking</li>
+                    <li>✅ Grade management</li>
+                    <li>✅ GPA calculation</li>
+                    <li>✅ Report card generation</li>
+                    <li>✅ Fee payment tracking</li>
+                    <li>✅ Student performance analytics</li>
+                </ul>
+                <p><strong>Perfect for:</strong> Beginners wanting to build first complete project</p>
+            </div>
+
+            <div class="info-box pro-tip">
+                <div class="info-box-title">🏆 Pro Tip for Projects</div>
+                <p><strong>How to Approach:</strong></p>
+                <ol style="margin-left: 1.5rem;">
+                    <li>Start with database design (tables, relationships)</li>
+                    <li>Create basic CRUD procedures first</li>
+                    <li>Add business logic gradually</li>
+                    <li>Implement exception handling</li>
+                    <li>Add reporting features</li>
+                    <li>Test thoroughly with edge cases</li>
+                    <li>Document your code</li>
+                    <li>Upload to GitHub for your portfolio!</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Practice Exercises Section -->
+        <section id="exercises">
+            <h2>📝 Practice Exercises</h2>
+
+            <h3>Beginner Exercises</h3>
+            <div class="exercise-grid">
+                <div class="exercise-card">
+                    <h4>1. Temperature Converter</h4>
+                    <p>Write a PL/SQL block to convert Celsius to Fahrenheit. Formula: F = (C × 9/5) + 32</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>2. Leap Year Checker</h4>
+                    <p>Create a program that checks if a given year is a leap year or not.</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>3. Simple Calculator</h4>
+                    <p>Build a calculator that performs +, -, *, / operations based on user input.</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>4. Grade Calculator</h4>
+                    <p>Calculate average of 5 subjects and assign grade (A/B/C/D/F).</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>5. Number Pattern</h4>
+                    <p>Print numbers from 1 to 10 using a loop.</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>6. Sum of Numbers</h4>
+                    <p>Calculate sum of numbers from 1 to 100 using a loop.</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>7. Multiplication Table</h4>
+                    <p>Generate multiplication table for any number (e.g., 5 × 1 = 5, 5 × 2 = 10...).</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>8. Vowel Checker</h4>
+                    <p>Check if a given character is a vowel or consonant.</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>9. Day of Week</h4>
+                    <p>Take a number (1-7) and print the corresponding day name.</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>10. Simple Interest</h4>
+                    <p>Calculate simple interest: SI = (P × R × T) / 100</p>
+                </div>
+            </div>
+
+            <h3>Intermediate Challenges</h3>
+            <div class="exercise-grid">
+                <div class="exercise-card">
+                    <h4>1. Prime Number Checker</h4>
+                    <p>Write a program to check if a number is prime. Use loops and conditions.</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>2. Fibonacci Series</h4>
+                    <p>Generate first N numbers of Fibonacci series (0, 1, 1, 2, 3, 5, 8...).</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>3. Armstrong Number</h4>
+                    <p>Check if a number is Armstrong (153 = 1³ + 5³ + 3³).</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>4. Reverse a Number</h4>
+                    <p>Take a number and reverse its digits (1234 becomes 4321).</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>5. Employee Bonus System</h4>
+                    <p>Create a cursor-based program to calculate bonuses for all employees based on performance rating.</p>
+                </div>
+            </div>
+
+            <h3>Advanced Projects</h3>
+            <div class="exercise-grid">
+                <div class="exercise-card">
+                    <h4>1. Complete Banking System</h4>
+                    <p>Build a mini banking system with procedures for: create account, deposit, withdraw, transfer, check balance. Include proper exception handling.</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>2. Library Management</h4>
+                    <p>Create a package with functions/procedures for: add book, issue book, return book, calculate late fees, generate reports.</p>
+                </div>
+                <div class="exercise-card">
+                    <h4>3. E-Commerce Order System</h4>
+                    <p>Develop an order processing system with: product catalog, shopping cart, order placement, inventory management, and invoice generation.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interview Tips Section -->
+        <section id="interview">
+            <h2>💼 Interview Tips & Best Practices</h2>
+
+            <h3>Common PL/SQL Interview Questions</h3>
+            
+            <div class="collapsible" onclick="toggleCollapsible(this)">
+                <strong>1. What is the difference between %TYPE and %ROWTYPE?</strong>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="collapsible-content">
+                <p><strong>%TYPE:</strong> Declares a variable with the same data type as a column.</p>
+                <p><strong>%ROWTYPE:</strong> Declares a record variable with the same structure as a table row.</p>
+                <div class="code-container">
+                    <pre><code class="language-sql">v_salary employees.salary%TYPE;  -- Single column type
+v_emp_rec employees%ROWTYPE;     -- Entire row structure</code></pre>
+                </div>
+            </div>
+
+            <div class="collapsible" onclick="toggleCollapsible(this)">
+                <strong>2. Explain the difference between COMMIT and ROLLBACK</strong>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="collapsible-content">
+                <p><strong>COMMIT:</strong> Saves all changes permanently to the database.</p>
+                <p><strong>ROLLBACK:</strong> Undoes all changes since the last COMMIT.</p>
+                <p>Think of COMMIT as "Save" and ROLLBACK as "Undo" in a text editor!</p>
+            </div>
+
+            <div class="collapsible" onclick="toggleCollapsible(this)">
+                <strong>3. What are the advantages of using PL/SQL?</strong>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="collapsible-content">
+                <ul>
+                    <li>✅ Better performance (reduced network traffic)</li>
+                    <li>✅ Procedural capabilities (loops, conditions)</li>
+                    <li>✅ Error handling with exceptions</li>
+                    <li>✅ Reusability through procedures/functions</li>
+                    <li>✅ Security (business logic in database)</li>
+                </ul>
+            </div>
+
+            <div class="collapsible" onclick="toggleCollapsible(this)">
+                <strong>4. Explain Implicit vs Explicit Cursors</strong>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="collapsible-content">
+                <p><strong>Implicit:</strong> Automatically created by Oracle for single-row queries (SELECT INTO).</p>
+                <p><strong>Explicit:</strong> Manually declared by programmer for multi-row queries. Gives more control.</p>
+            </div>
+
+            <div class="collapsible" onclick="toggleCollapsible(this)">
+                <strong>5. What is a Trigger and when would you use it?</strong>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="collapsible-content">
+                <p>A trigger is a stored program that automatically executes when a specific event occurs (INSERT, UPDATE, DELETE).</p>
+                <p><strong>Use cases:</strong> Audit logging, enforcing business rules, maintaining derived data, preventing invalid transactions.</p>
+            </div>
+
+            <h3>Performance Optimization Tips</h3>
+            <ul class="checklist">
+                <li>Use BULK COLLECT for processing large datasets</li>
+                <li>Avoid using cursors when a single SQL statement can do the job</li>
+                <li>Use FORALL for bulk DML operations</li>
+                <li>Always use bind variables instead of concatenating values</li>
+                <li>Close cursors when done to free resources</li>
+                <li>Use appropriate indexes on frequently queried columns</li>
+                <li>Avoid SELECT * - specify only needed columns</li>
+                <li>Use PRAGMA AUTONOMOUS_TRANSACTION wisely</li>
+            </ul>
+
+            <h3>Best Practices Checklist</h3>
+            <ul class="checklist">
+                <li>Always handle exceptions - never leave them unhandled</li>
+                <li>Use meaningful variable names (not x, y, z)</li>
+                <li>Comment your code - explain WHY, not WHAT</li>
+                <li>Use constants for values that don't change</li>
+                <li>Follow naming conventions consistently</li>
+                <li>Test edge cases (null values, empty strings, zero)</li>
+                <li>Use packages to organize related procedures/functions</li>
+                <li>Commit or rollback transactions appropriately</li>
+                <li>Avoid hardcoding values - use parameters</li>
+                <li>Keep procedures/functions focused on single responsibility</li>
+            </ul>
+
+            <div class="info-box pro-tip">
+                <div class="info-box-title">🏆 Final Pro Tip</div>
+                <p><strong>Practice, Practice, Practice!</strong> The best way to learn PL/SQL is by writing code. Start with simple programs and gradually move to complex projects. Don't be afraid to make mistakes - they're the best teachers! And remember: every expert was once a beginner. Keep coding! 🚀</p>
+            </div>
+
+            <div class="info-box fun-fact">
+                <div class="info-box-title">💡 Parting Wisdom</div>
+                <p>"Code is like humor. When you have to explain it, it's bad." - Cory House<br><br>
+                Write clean, self-explanatory code. Your future self (and your teammates) will thank you! Now go forth and conquer PL/SQL! 🎉</p>
+            </div>
+        </section>
+
+    </div>
+
+    <button id="back-to-top" onclick="scrollToTop()">↑</button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+    <script>
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progress-bar').style.width = scrolled + '%';
+        });
+
+        window.addEventListener('scroll', () => {
+            const backToTop = document.getElementById('back-to-top');
+            if (window.pageYOffset > 300) {
+                backToTop.style.display = 'flex';
+            } else {
+                backToTop.style.display = 'none';
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function copyCode(button) {
+            const codeBlock = button.nextElementSibling.querySelector('code');
+            const text = codeBlock.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Highlight active section in sidebar
+        function updateActiveNav() {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-links a');
+            
+            let currentSection = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (window.pageYOffset >= sectionTop - 100) {
+                    currentSection = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + currentSection) {
+                    link.classList.add('active');
+                }
+            });
+        }
+        
+        window.addEventListener('scroll', updateActiveNav);
+        window.addEventListener('load', updateActiveNav);
+
+        function toggleCollapsible(element) {
+            const content = element.nextElementSibling;
+            const icon = element.querySelector('.toggle-icon');
+            content.classList.toggle('active');
+            icon.classList.toggle('active');
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
